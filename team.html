@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nondhana Cricket Team</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ---- Page Header ---- */
+        .team-header {
+            margin-top: 70px;
+            background: linear-gradient(135deg, #000 60%, #1a2e40);
+            color: white;
+            padding: 70px 0 50px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-header::before {
+            content: '🏏';
+            position: absolute;
+            font-size: 18rem;
+            opacity: 0.04;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .team-header h1 {
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .team-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+        }
+
+        .team-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-color);
+            color: #000;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 20px;
+        }
+
+        /* ---- Player Grid ---- */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px 0 40px;
+        }
+
+        /* ---- Player Card ---- */
+        .player-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px 20px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: border-color 0.3s, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+        }
+
+        .player-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .player-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(86, 124, 141, 0.25);
+        }
+
+        /* Glow line at bottom on hover */
+        .player-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), #06b6d4);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .player-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* Jersey number badge */
+        .jersey-num {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 0.05em;
+            opacity: 0.7;
+        }
+
+        /* Avatar circle */
+        .player-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #1a3a50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 1.6rem;
+            border: 2px solid rgba(86, 124, 141, 0.4);
+            transition: transform 0.4s ease, box-shadow 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .player-card:hover .player-avatar {
+            transform: scale(1.12) rotate(5deg);
+            box-shadow: 0 0 20px rgba(86, 124, 141, 0.5);
+        }
+
+        .player-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-main);
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .player-role {
+            font-size: 0.72rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Back button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin-bottom: 40px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #000;
+            transform: translateX(-4px);
+        }
+
+        /* Squad size info bar */
+        .squad-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px 0 10px;
+            flex-wrap: wrap;
+        }
+
+        .squad-stat {
+            text-align: center;
+        }
+
+        .squad-stat .num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            font-family: 'Outfit', sans-serif;
+            display: block;
+            line-height: 1;
+        }
+
+        .squad-stat .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .squad-divider {
+            width: 1px;
+            height: 40px;
+            background: var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .players-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+            }
+
+            .team-header h1 {
+                font-size: 1.8rem;
+                letter-spacing: 0.12em;
+            }
+
+            .player-avatar {
+                width: 56px;
+                height: 56px;
+                font-size: 1.3rem;
+            }
+
+            .player-name {
+                font-size: 0.82rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .players-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-leaf"></i> <span>Nondhana</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html" class="active">About</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="lang-toggle" aria-label="Toggle Language" class="lang-btn">અ/A</button>
+                <div class="hamburger"><i class="fas fa-bars"></i></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Team Header -->
+    <div class="team-header">
+        <div class="container">
+            <div class="team-badge">
+                <i class="fas fa-cricket-bat-ball"></i> Nondhana Village
+            </div>
+            <h1>Cricket Team</h1>
+            <p>Our Pride · Our Players · Our Village</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+
+            <!-- Back button -->
+            <a href="about.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to About
+            </a>
+
+            <!-- Squad Info Bar -->
+            <div class="squad-info">
+                <div class="squad-stat">
+                    <span class="num">23</span>
+                    <span class="label">Players</span>
+                </div>
+                <div class="squad-divider"></div>
+                <div class="squad-stat">
+                    <span class="num">🏏</span>
+                    <span class="label">Cricket</span>
+                </div>
+                <div class="squad-divider"></div>
+                <div class="squad-stat">
+                    <span class="num">🏆</span>
+                    <span class="label">Village Team</span>
+                </div>
+                <div class="squad-divider"></div>
+                <div class="squad-stat">
+                    <span class="num">🌿</span>
+                    <span class="label">Nondhana</span>
+                </div>
+            </div>
+
+            <!-- Players Grid -->
+            <div class="players-grid" id="playersGrid">
+
+                <div class="player-card">
+                    <span class="jersey-num">#01</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Jay G Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#02</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Soham S Vyas</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#03</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Deep A Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#04</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Om M Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#05</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Vasu J Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#06</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Darshan M Vaidya</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#07</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Dixit R Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#08</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Mukund Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#09</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Kishan Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#10</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Sohil Vahora</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#11</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Aejaj Vahora</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#12</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Jaymin Parmar</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#13</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Harshad Parmar</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#14</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Rahul Padhiyar</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#15</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Omkar Chauhan</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#16</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Ravi Rohit</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#17</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Ashwin Vaghela</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#18</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Rahul Vaghela</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#19</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Dinesh Rohit</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#20</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Ansh Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#21</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Rudra Solanki</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#22</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Darshan Patel</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+                <div class="player-card">
+                    <span class="jersey-num">#23</span>
+                    <div class="player-avatar">🏏</div>
+                    <div class="player-name">Sunil Vaghela</div>
+                    <div class="player-role">Player</div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h3><i class="fas fa-leaf"></i> Nondhana</h3>
+                <p class="footer-desc">A progressive village embracing modern amenities while preserving our rich
+                    cultural roots.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="gallery.html">Gallery</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Nondhana, Jambusar, Bharuch, Gujarat, 392150</p>
+                <p><i class="fas fa-phone"></i> +91 9687057060</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Nondhana. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/lang.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script>
+        // Staggered scroll animation for player cards
+        const cards = document.querySelectorAll('.player-card');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, entry.target.dataset.delay);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach((card, index) => {
+            card.dataset.delay = index * 60;
+            observer.observe(card);
+        });
+    </script>
+</body>
+
+</html>
